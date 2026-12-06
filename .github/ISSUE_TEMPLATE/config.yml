@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A bug in Narazu itself
+    url: https://github.com/narazu/repo/issues/new/choose
+    about: Bugs in the actions go to the main repository.
+  - name: Question or idea about Narazu
+    url: https://github.com/narazu/repo/discussions
+    about: Questions and feature ideas are discussions in the main repository.
