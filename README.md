@@ -5,6 +5,8 @@ The documentation for [Narazu](https://github.com/narazu/repo): its actions, the
 > [!NOTE]
 > This repository is a template: the documentation site isn't set up yet.
 
+Start with the [glossary](GLOSSARY.md): the words Narazu uses, and what each one means.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
