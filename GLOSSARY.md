@@ -49,20 +49,20 @@ Environments aren't ordered: Narazu records where a release is, and your workflo
 
 ### Deployment
 
-A record that your workflow deployed a commit of a release to an environment. Narazu doesn't deploy anything: your workflow deploys the way it already does, and the [`narazu/deploy`](#actions) action records it.
+A record that your workflow deployed a commit of a release to an environment. Narazu doesn't deploy anything: your workflow deploys the way it already does, and the [`narazu/action/deploy`](#actions) action records it.
 
 A deployment from an origin with no tip opens a new release. Otherwise, it updates the tip: its commit, its [projected version](#projected-version) and its environment.
 
 ### Roadblock
 
-A problem raised against an unpromoted release, usually by a person, with a reason and optionally linked issues. It's recorded in the ledger, so it can be raised from the ledger itself (Linear's UI, for example) or with the `narazu/roadblock` action.
+A problem raised against an unpromoted release, usually by a person, with a reason and optionally linked issues. It's recorded in the ledger, so it can be raised from the ledger itself (Linear's UI, for example) or with the `narazu/action/roadblock` action.
 
 A roadblocked release can't be promoted. Deployments aren't blocked: they're how a fix gets in.
 
 A roadblock is **cleared** in one of two ways, and the release's history keeps which:
 
 - **Resolved** by a [fix](#fix).
-- **Dismissed** by a person, with an optional note, in the ledger or with the `narazu/roadblock` action.
+- **Dismissed** by a person, with an optional note, in the ledger or with the `narazu/action/roadblock` action.
 
 ### Fix
 
@@ -80,13 +80,13 @@ To finalize a release and take it to production. Promoting:
 1. Checks whether the release's commit already has a Git tag. If it does, an earlier run got past the point of no return, and this run picks up at step 5.
 2. Checks that the release has no roadblock that isn't cleared.
 3. Takes the [snapshot](#snapshot) and fixes the [final version](#final-version).
-4. Creates and pushes the [Git tag](#git-tag). This is the **point of no return**: once the tag is pushed, the release is promoted and the version is taken. If another release took the version first, the push fails, nothing is left behind, and running `narazu/promote` again works out a new final version.
+4. Creates and pushes the [Git tag](#git-tag). This is the **point of no return**: once the tag is pushed, the release is promoted and the version is taken. If another release took the version first, the push fails, nothing is left behind, and running `narazu/action/promote` again works out a new final version.
 5. Marks the release promoted in the [ledger](#ledger), with its snapshot.
 6. Sends the snapshot to each [publisher](#publisher).
 
-Running `narazu/promote` again is idempotent: step 1 finds the tag, and the run finishes what's missing and retries only the publications that failed. The action fails while any publication has failed.
+Running `narazu/action/promote` again is idempotent: step 1 finds the tag, and the run finishes what's missing and retries only the publications that failed. The action fails while any publication has failed.
 
-A release is promoted only from a workflow, with the `narazu/promote` action. Marking it promoted in the ledger directly is an inconsistency, which Narazu reports and doesn't act on.
+A release is promoted only from a workflow, with the `narazu/action/promote` action. Marking it promoted in the ledger directly is an inconsistency, which Narazu reports and doesn't act on.
 
 There's no separate deployment record for production: promoting means production.
 
@@ -130,7 +130,7 @@ The projected version at the moment of promotion. It's frozen, and becomes the G
 
 ### Git tag
 
-The tag `narazu/promote` pushes for a promoted release: the tag prefix and the final version, such as `v1.3.0`. The prefix is set in the configuration file, and is `v` by default.
+The tag `narazu/action/promote` pushes for a promoted release: the tag prefix and the final version, such as `v1.3.0`. The prefix is set in the configuration file, and is `v` by default.
 
 Tags in this format are Narazu's history of promoted versions, including ones from before Narazu was set up. Narazu ignores other tags, so changing the prefix hides every earlier tag from it. To carry on from the last version under the old prefix, set `initial-version` to it. If the tag of the base version isn't an ancestor of a deployed commit, history was rewritten and Narazu fails.
 
@@ -152,7 +152,7 @@ Every other backend. A publisher receives only promoted releases, and writes eac
 
 ### Publication
 
-The result of sending a promoted release to one publisher: succeeded or failed. Failed publications are retried by running `narazu/promote` again.
+The result of sending a promoted release to one publisher: succeeded or failed. Failed publications are retried by running `narazu/action/promote` again.
 
 ### Release record
 
@@ -169,20 +169,20 @@ Narazu doesn't find issue IDs or write prose: that's the job of the backend that
 
 ### Snapshot
 
-The release record, frozen once by `narazu/promote` and stored in the ledger. Every publisher gets the same snapshot, including on retries. If the ledger lost it, the retry rebuilds what it can from the Git tag.
+The release record, frozen once by `narazu/action/promote` and stored in the ledger. Every publisher gets the same snapshot, including on retries. If the ledger lost it, the retry rebuilds what it can from the Git tag.
 
 ## Setup
 
 ### Actions
 
-The steps you call from your own workflows. They're one script with separate entry points:
+The steps you call from your own workflows. They're one script with separate entry points, each in a folder of the [`narazu/action`](https://github.com/narazu/action) repository, so a workflow uses them as `uses: narazu/action/deploy@v1`:
 
 | Action | What it does |
 |---|---|
-| `narazu/version` | Prints the [projected version](#projected-version) for the current commit and origin, so a build can stamp it before deploying. Writes nothing. |
-| `narazu/deploy` | Records a [deployment](#deployment), opening or updating the tip, and resolves the roadblocks it [fixes](#fix). |
-| `narazu/roadblock` | Raises or dismisses a [roadblock](#roadblock) on an origin's tip. |
-| `narazu/promote` | [Promotes](#promote) the tip. |
+| `narazu/action/version` | Prints the [projected version](#projected-version) for the current commit and origin, so a build can stamp it before deploying. Writes nothing. |
+| `narazu/action/deploy` | Records a [deployment](#deployment), opening or updating the tip, and resolves the roadblocks it [fixes](#fix). |
+| `narazu/action/roadblock` | Raises or dismisses a [roadblock](#roadblock) on an origin's tip. |
+| `narazu/action/promote` | [Promotes](#promote) the tip. |
 
 ### Configuration file
 
