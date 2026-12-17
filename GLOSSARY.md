@@ -55,7 +55,7 @@ A deployment from an origin with no tip opens a new release. Otherwise, it updat
 
 ### Roadblock
 
-A problem raised against an unpromoted release, usually by a person, with a reason and optionally linked issues. It's recorded in the ledger, so it can be raised from the ledger itself (Linear's UI, for example) or with the `narazu/action/roadblock` action.
+A problem raised against an unpromoted release, usually by a person, with a reason and optionally linked issues. It's recorded in the ledger, so it can be raised from the ledger itself (Linear's UI, for example) or with the `narazu/action/roadblock` action. One raised in the ledger's UI may have no reason, such as a Linear release moved to the roadblocked stage by hand.
 
 A roadblocked release can't be promoted. Deployments aren't blocked: they're how a fix gets in.
 
@@ -63,6 +63,8 @@ A roadblock is **cleared** in one of two ways, and the release's history keeps w
 
 - **Resolved** by a [fix](#fix).
 - **Dismissed** by a person, with an optional note, in the ledger or with the `narazu/action/roadblock` action.
+
+A release is roadblocked while any of its roadblocks isn't cleared. Once they all are, it's back in the environment of its last deployment. A fix is a deployment, so a release its fix clears is in the fix's environment.
 
 ### Fix
 
