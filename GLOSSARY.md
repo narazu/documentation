@@ -64,7 +64,7 @@ A roadblock is **cleared** in one of two ways, and the release's history keeps w
 - **Resolved** by a [fix](#fix).
 - **Dismissed** by a person, with an optional note, in the ledger or with the `narazu/action/roadblock` action.
 
-A release is roadblocked while any of its roadblocks isn't cleared. Once they all are, it's back in the environment of its last deployment. A fix is a deployment, so a release its fix clears is in the fix's environment.
+A release is roadblocked while any of its roadblocks isn't cleared. Once they all are, it's back in the environment of its last deployment. If a fix cleared the last one, that's the environment the fix was deployed to.
 
 ### Fix
 
