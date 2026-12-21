@@ -70,7 +70,7 @@ A release is roadblocked while any of its roadblocks isn't cleared. Once they al
 
 A deployment that resolves a roadblock. Which roadblocks a deployment fixes depends on their linked issues:
 
-- A roadblock with linked issues is resolved by a deployment that brings in a commit referencing one of them, in its message or through its pull request. The backend that understands the issues finds the references.
+- A roadblock with linked issues is resolved by a deployment that brings in a commit referencing one of them, in its message or through its pull request. The [issue tracker](#issue-tracker) finds the references.
 - A roadblock with no linked issues is resolved by any deployment.
 
 A fix isn't a kind of commit. If it didn't fix the problem, raise the roadblock again.
@@ -140,7 +140,7 @@ Tags in this format are Narazu's history of promoted versions, including ones fr
 
 ### Backend
 
-An external system Narazu writes releases to, such as Linear or GitHub Releases. Each backend writes its own changelog from the same [release record](#release-record): GitHub as a list of commits, Linear in terms of issues and prose. A backend has one or more roles: [ledger](#ledger) and [publisher](#publisher).
+An external system Narazu writes releases to, such as Linear or GitHub Releases. Each backend writes its own changelog from the same [release record](#release-record): GitHub as a list of commits, Linear in terms of issues and prose. A backend has one or more roles: [ledger](#ledger), [publisher](#publisher) and [issue tracker](#issue-tracker).
 
 ### Ledger
 
@@ -156,6 +156,12 @@ Every other backend. A publisher receives only promoted releases, and writes eac
 
 The result of sending a promoted release to one publisher: succeeded or failed. Failed publications are retried by running `narazu/action/promote` again.
 
+### Issue tracker
+
+The backend that holds the issues roadblocks link to, such as Linear. It finds the issues a deployment ships: those its commits name, and those linked to its pull requests. That's how Narazu tells which roadblocks a deployment [fixes](#fix).
+
+The configuration names at most one. Without one, a deployment resolves only roadblocks with no linked issues.
+
 ### Release record
 
 The backend-neutral data Narazu gives every backend about a release:
@@ -165,9 +171,10 @@ The backend-neutral data Narazu gives every backend about a release:
 - **Commits**: from the base to the release's commit, each with its SHA, message, author and bump.
 - **Deployments**: environment, commit, time and workflow run.
 - **Roadblocks**: reason, linked issues, when raised, and whether resolved (by which fix) or dismissed.
+- **Issues**: the issues it ships, as the issue tracker found them.
 - **Promotion**: time, final commit, Git tag and workflow run.
 
-Narazu doesn't find issue IDs or write prose: that's the job of the backend that understands them. The Linear backend finds Linear issue IDs, for example, both for its changelog and to tell which roadblocks a deployment fixes.
+Narazu doesn't find issue IDs or write prose: finding them is the issue tracker's job, and each backend writes its own prose. The Linear backend finds Linear issue IDs, for example, both for its changelog and to tell which roadblocks a deployment fixes.
 
 ### Snapshot
 
@@ -188,7 +195,7 @@ The steps you call from your own workflows. They're one script with separate ent
 
 ### Configuration file
 
-`.github/narazu.yaml` in your repository, shared by every action call. It declares the origins, the environments and how each backend maps them, the backends and which one is the ledger, the bump rules, the tag prefix and the initial version. Action inputs carry only what changes per call and credentials. Credentials never go in the file.
+`.github/narazu.yaml` in your repository, shared by every action call. It declares the origins, the environments and how each backend maps them, the backends, which one is the ledger and which one is the issue tracker, the bump rules, the tag prefix and the initial version. Action inputs carry only what changes per call and credentials. Credentials never go in the file.
 
 ### Credentials
 
