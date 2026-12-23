@@ -57,6 +57,8 @@ A deployment from an origin with no tip opens a new release. Otherwise, it updat
 
 A problem raised against an unpromoted release, usually by a person, with a reason and optionally linked issues. It's recorded in the ledger, so it can be raised from the ledger itself (Linear's UI, for example) or with the `narazu/action/roadblock` action. One raised in the ledger's UI may have no reason, such as a Linear release moved to the roadblocked stage by hand.
 
+Each roadblock has a number: its place among the release's roadblocks, starting at 1. Roadblocks are never removed, so the number doesn't change, and `narazu/action/roadblock` dismisses a roadblock by its number.
+
 A roadblocked release can't be promoted. Deployments aren't blocked: they're how a fix gets in.
 
 A roadblock is **cleared** in one of two ways, and the release's history keeps which:
@@ -170,7 +172,7 @@ The backend-neutral data Narazu gives every backend about a release:
 - **Versions**: the projected or final version, and the base version.
 - **Commits**: from the base to the release's commit, each with its SHA, message, author and bump.
 - **Deployments**: environment, commit, time and workflow run.
-- **Roadblocks**: reason, linked issues, when raised, and whether resolved (by which fix) or dismissed.
+- **Roadblocks**: number, reason, linked issues, when raised and by which workflow run, and whether resolved (by which fix) or dismissed (when, with what note, and by which run). A roadblock raised or dismissed in the ledger's UI has no run.
 - **Issues**: the issues it ships, as the issue tracker found them.
 - **Promotion**: time, final commit, Git tag and workflow run.
 
