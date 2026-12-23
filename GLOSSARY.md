@@ -134,7 +134,7 @@ The projected version at the moment of promotion. It's frozen, and becomes the G
 
 ### Git tag
 
-The tag `narazu/action/promote` pushes for a promoted release: the tag prefix and the final version, such as `v1.3.0`. The prefix is set in the configuration file, and is `v` by default.
+The tag `narazu/action/promote` pushes for a promoted release: the tag prefix and the final version, such as `v1.3.0`. The prefix is set in the configuration file, and is `v` by default. It's an annotated tag, on the release's commit, with github-actions[bot] as its tagger.
 
 Tags in this format are Narazu's history of promoted versions, including ones from before Narazu was set up. Narazu ignores other tags, so changing the prefix hides every earlier tag from it. To carry on from the last version under the old prefix, set `initial-version` to it. If the tag of the base version isn't an ancestor of a deployed commit, history was rewritten and Narazu fails.
 
