@@ -84,7 +84,7 @@ To finalize a release and take it to production. Promoting:
 1. Checks whether the release's commit already has a Git tag. If it does, an earlier run got past the point of no return, and this run picks up at step 5.
 2. Checks that the release has no roadblock that isn't cleared.
 3. Takes the [snapshot](#snapshot) and fixes the [final version](#final-version).
-4. Creates and pushes the [Git tag](#git-tag). This is the **point of no return**: once the tag is pushed, the release is promoted and the version is taken. If another release took the version first, the push fails, nothing is left behind, and running `narazu/action/promote` again works out a new final version.
+4. Creates the [Git tag](#git-tag). This is the **point of no return**: once the tag is created, the release is promoted and the version is taken. If another release took the version first, creating the tag fails, nothing is left behind, and running `narazu/action/promote` again works out a new final version.
 5. Marks the release promoted in the [ledger](#ledger), with its snapshot.
 6. Sends the snapshot to each [publisher](#publisher).
 
@@ -134,7 +134,7 @@ The projected version at the moment of promotion. It's frozen, and becomes the G
 
 ### Git tag
 
-The tag `narazu/action/promote` pushes for a promoted release: the tag prefix and the final version, such as `v1.3.0`. The prefix is set in the configuration file, and is `v` by default.
+The tag `narazu/action/promote` creates for a promoted release: the tag prefix and the final version, such as `v1.3.0`. The prefix is set in the configuration file, and is `v` by default. It's an annotated tag on the release's commit, created through GitHub's API with the action's `token` input, so its tagger is that token's identity: github-actions[bot] for the workflow's own token, or your GitHub App's bot for the App's token.
 
 Tags in this format are Narazu's history of promoted versions, including ones from before Narazu was set up. Narazu ignores other tags, so changing the prefix hides every earlier tag from it. To carry on from the last version under the old prefix, set `initial-version` to it. If the tag of the base version isn't an ancestor of a deployed commit, history was rewritten and Narazu fails.
 
@@ -201,7 +201,7 @@ The steps you call from your own workflows. They're one script with separate ent
 
 ### Credentials
 
-The tokens actions use, given as inputs from your secrets: a Linear API key, a GitHub token and so on. A tag pushed with the workflow's own `GITHUB_TOKEN` doesn't start other workflows. To run a workflow on the tag, use a token from your own GitHub App.
+The tokens actions use, given as inputs from your secrets: a Linear API key, a GitHub token and so on. A tag created with the workflow's own `GITHUB_TOKEN` doesn't start other workflows. To run a workflow on the tag, pass `narazu/action/promote` a token from your own GitHub App as its `token` input.
 
 ## Out of scope
 
