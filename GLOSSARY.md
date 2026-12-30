@@ -88,7 +88,7 @@ To finalize a release and take it to production. Promoting:
 5. Marks the release promoted in the [ledger](#ledger), with its snapshot.
 6. Sends the snapshot to each [publisher](#publisher).
 
-Running `narazu/action/promote` again is idempotent: step 1 finds the tag, and the run finishes what's missing and retries only the publications that failed. The action fails while any publication has failed.
+Running `narazu/action/promote` again is idempotent. While the release is still the origin's tip, step 1 finds the tag, and the run finishes what's missing. Once it's marked promoted, the origin has no tip, and the run sends the latest promoted release in the workflow's history to the publishers it hasn't reached. Either way, it retries only the publications that failed, with the snapshot in the ledger. The action fails while any publication has failed.
 
 A release is promoted only from a workflow, with the `narazu/action/promote` action. Marking it promoted in the ledger directly is an inconsistency, which Narazu reports and doesn't act on.
 
@@ -156,7 +156,7 @@ Every other backend. A publisher receives only promoted releases, and writes eac
 
 ### Publication
 
-The result of sending a promoted release to one publisher: succeeded or failed. Failed publications are retried by running `narazu/action/promote` again.
+The result of sending a promoted release to one publisher: succeeded or failed. The ledger keeps each publisher's latest publication of the release, with when it was and the workflow run that sent it. Failed publications are retried by running `narazu/action/promote` again.
 
 ### Issue tracker
 
